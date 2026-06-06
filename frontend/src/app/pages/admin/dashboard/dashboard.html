@@ -1,0 +1,212 @@
+<div class="space-y-8">
+  
+  <!-- Page Header -->
+  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-serif font-bold text-gray-900 dark:text-white">Operations Dashboard</h1>
+      <p class="text-sm text-gray-500 dark:text-zinc-400">Real-time room availability, reservations analytics, and financial statuses.</p>
+    </div>
+    <button (click)="fetchData()" class="mt-2 sm:mt-0 px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-white rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 shadow">
+      <span class="material-icons-outlined text-sm">refresh</span>
+      <span>Refresh Console</span>
+    </button>
+  </div>
+
+  @if (loading() && !analytics()) {
+    <div class="flex justify-center py-20">
+      <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-luxury-gold"></div>
+    </div>
+  } @else {
+    
+    <!-- Metrics Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      
+      <!-- Total Revenue -->
+      <div class="bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 rounded-xl p-5 shadow-sm flex items-center space-x-4">
+        <div class="p-3 bg-amber-50 dark:bg-amber-950/20 text-luxury-gold rounded-lg">
+          <span class="material-icons-outlined text-2xl">payments</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-gray-400 uppercase block font-semibold">Total Revenue</span>
+          <span class="text-2xl font-bold font-serif dark:text-white">${{ analytics()?.totalRevenue || '0.00' }}</span>
+        </div>
+      </div>
+
+      <!-- Active Bookings -->
+      <div class="bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 rounded-xl p-5 shadow-sm flex items-center space-x-4">
+        <div class="p-3 bg-indigo-50 dark:bg-indigo-950/20 text-indigo-500 rounded-lg">
+          <span class="material-icons-outlined text-2xl">book_online</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-gray-400 uppercase block font-semibold">Active Stays</span>
+          <span class="text-2xl font-bold font-serif dark:text-white">{{ analytics()?.activeBookings || 0 }}</span>
+        </div>
+      </div>
+
+      <!-- Total Guests -->
+      <div class="bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 rounded-xl p-5 shadow-sm flex items-center space-x-4">
+        <div class="p-3 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-500 rounded-lg">
+          <span class="material-icons-outlined text-2xl">people_alt</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-gray-400 uppercase block font-semibold">Registered Guests</span>
+          <span class="text-2xl font-bold font-serif dark:text-white">{{ analytics()?.totalCustomers || 0 }}</span>
+        </div>
+      </div>
+
+      <!-- Room Availability -->
+      <div class="bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 rounded-xl p-5 shadow-sm flex items-center space-x-4">
+        <div class="p-3 bg-teal-50 dark:bg-teal-950/20 text-teal-500 rounded-lg">
+          <span class="material-icons-outlined text-2xl">meeting_room</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-gray-400 uppercase block font-semibold">Available Rooms</span>
+          <span class="text-2xl font-bold font-serif text-teal-500">{{ analytics()?.rooms?.Available || 0 }}</span>
+          <span class="text-[10px] text-gray-400 font-normal"> / {{ analytics()?.rooms?.Total || 0 }} Total</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Charts & Analytics Bar Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- Occupancy Gauge -->
+      <div class="lg:col-span-1 bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 rounded-xl p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <h2 class="text-base font-semibold text-gray-800 dark:text-zinc-200 mb-1">Stay Occupancy Rate</h2>
+          <p class="text-xs text-gray-400">Current hotel room occupancy ratio.</p>
+        </div>
+
+        <div class="py-6 flex flex-col items-center justify-center">
+          <div class="relative flex items-center justify-center h-32 w-32 rounded-full border-8 border-gray-100 dark:border-zinc-800">
+            <!-- Center Indicator -->
+            <div class="text-center">
+              <span class="text-2xl font-bold font-serif text-luxury-gold">{{ occupancy()?.occupancyRate || 0 }}%</span>
+              <span class="block text-[8px] text-gray-400 uppercase">Occupied</span>
+            </div>
+          </div>
+          <p class="text-xs text-gray-450 mt-4 font-semibold">{{ occupancy()?.occupiedRooms }} Rooms Active out of {{ occupancy()?.totalRooms }}</p>
+        </div>
+
+        <div class="w-full bg-gray-100 dark:bg-zinc-800 h-2 rounded-full overflow-hidden">
+          <div [style.width.%]="occupancy()?.occupancyRate || 0" class="bg-luxury-gold h-full rounded-full transition-all duration-500"></div>
+        </div>
+      </div>
+
+      <!-- Room Status Ratios -->
+      <div class="lg:col-span-2 bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 rounded-xl p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <h2 class="text-base font-semibold text-gray-800 dark:text-zinc-200 mb-1">Inventory Breakdown</h2>
+          <p class="text-xs text-gray-400">Breakdown of room status across all departments.</p>
+        </div>
+
+        <div class="space-y-4 my-6">
+          
+          <!-- Available -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-medium text-gray-600 dark:text-zinc-400">Available (Ready)</span>
+              <span class="font-semibold text-gray-900 dark:text-white">{{ analytics()?.rooms?.Available || 0 }} Rooms</span>
+            </div>
+            <div class="w-full bg-gray-50 dark:bg-zinc-800 h-2 rounded-full overflow-hidden">
+              <div [style.width.%]="((analytics()?.rooms?.Available || 0) / (analytics()?.rooms?.Total || 1) * 100)" class="bg-teal-500 h-full rounded-full"></div>
+            </div>
+          </div>
+
+          <!-- Occupied -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-medium text-gray-600 dark:text-zinc-400">Occupied (Stays)</span>
+              <span class="font-semibold text-gray-900 dark:text-white">{{ analytics()?.rooms?.Occupied || 0 }} Rooms</span>
+            </div>
+            <div class="w-full bg-gray-50 dark:bg-zinc-800 h-2 rounded-full overflow-hidden">
+              <div [style.width.%]="((analytics()?.rooms?.Occupied || 0) / (analytics()?.rooms?.Total || 1) * 100)" class="bg-indigo-500 h-full rounded-full"></div>
+            </div>
+          </div>
+
+          <!-- Housekeeping -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-medium text-gray-600 dark:text-zinc-400">Cleaning List</span>
+              <span class="font-semibold text-gray-900 dark:text-white">{{ analytics()?.rooms?.Cleaning || 0 }} Rooms</span>
+            </div>
+            <div class="w-full bg-gray-50 dark:bg-zinc-800 h-2 rounded-full overflow-hidden">
+              <div [style.width.%]="((analytics()?.rooms?.Cleaning || 0) / (analytics()?.rooms?.Total || 1) * 100)" class="bg-yellow-500 h-full rounded-full"></div>
+            </div>
+          </div>
+
+          <!-- Maintenance -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-medium text-gray-600 dark:text-zinc-400">Under Maintenance</span>
+              <span class="font-semibold text-gray-900 dark:text-white">{{ analytics()?.rooms?.Maintenance || 0 }} Rooms</span>
+            </div>
+            <div class="w-full bg-gray-50 dark:bg-zinc-800 h-2 rounded-full overflow-hidden">
+              <div [style.width.%]="((analytics()?.rooms?.Maintenance || 0) / (analytics()?.rooms?.Total || 1) * 100)" class="bg-red-500 h-full rounded-full"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="text-[10px] text-gray-400 text-left border-t border-gray-50 dark:border-zinc-800 pt-3">
+          Housekeeping assignments auto-trigger upon check-out status updates.
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Recent Bookings Log -->
+    <div class="bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 rounded-xl overflow-hidden shadow-sm">
+      <div class="p-6 border-b border-gray-100 dark:border-zinc-800 flex justify-between items-center">
+        <h2 class="text-base font-semibold text-gray-800 dark:text-zinc-200">Recent Booking Reservations</h2>
+        <a routerLink="/admin/bookings" class="text-xs text-luxury-gold hover:underline font-bold">View All Bookings</a>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-gray-50 dark:bg-zinc-950 text-gray-500 dark:text-zinc-400 font-semibold border-b border-gray-100 dark:border-zinc-800">
+              <th class="p-4">Guest Info</th>
+              <th class="p-4">Room Number</th>
+              <th class="p-4">Check-In</th>
+              <th class="p-4">Check-Out</th>
+              <th class="p-4">Price</th>
+              <th class="p-4">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100 dark:divide-zinc-800">
+            @for (booking of bookings(); track booking.id) {
+              <tr class="hover:bg-gray-50/50 dark:hover:bg-zinc-800/20">
+                <td class="p-4">
+                  <span class="font-bold text-gray-800 dark:text-zinc-300">{{ booking.first_name }} {{ booking.last_name }}</span>
+                  <span class="block text-[10px] text-gray-400">{{ booking.phone }}</span>
+                </td>
+                <td class="p-4 font-semibold">Room {{ booking.room_number }} ({{ booking.room_type }})</td>
+                <td class="p-4">{{ booking.check_in_date | date:'mediumDate' }}</td>
+                <td class="p-4">{{ booking.check_out_date | date:'mediumDate' }}</td>
+                <td class="p-4 font-mono font-semibold">${{ booking.total_price }}</td>
+                <td class="p-4">
+                  <span [class]="
+                    booking.status === 'CheckedIn' ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/20 dark:text-indigo-400' :
+                    booking.status === 'CheckedOut' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20 dark:text-emerald-400' :
+                    booking.status === 'Cancelled' ? 'bg-red-50 text-red-600 dark:bg-red-950/20 dark:text-red-400' :
+                    'bg-amber-50 text-amber-600 dark:bg-amber-950/20 dark:text-amber-400'
+                  " class="px-2.5 py-1 rounded-full text-[10px] font-bold">
+                    {{ booking.status }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="text-center py-10 text-gray-400">No recent bookings registered.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  }
+
+</div>

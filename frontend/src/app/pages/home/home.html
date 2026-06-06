@@ -1,0 +1,350 @@
+<!-- Header Banner Section -->
+<section class="relative rounded-2xl overflow-hidden mb-12 bg-gradient-to-r from-zinc-900 via-neutral-900 to-stone-900 text-white py-16 px-8 sm:px-12 text-center shadow-xl">
+  <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#C5A880_1px,transparent_1px)] [background-size:16px_16px]"></div>
+  
+  <div class="relative max-w-3xl mx-auto">
+    <span class="text-xs uppercase font-bold tracking-widest text-luxury-gold mb-3 block">Luxury Hotel & Resorts</span>
+    <h1 class="text-3xl sm:text-5xl font-serif font-bold mb-6 tracking-wide text-white">Find Your Perfect Sanctuary</h1>
+    <p class="text-zinc-400 text-sm sm:text-base mb-8 font-light leading-relaxed">
+      Indulge in a premium blend of elegance, luxury, and unmatched hospitality. Experience room automation, express check-in, and award-winning dining.
+    </p>
+
+    <!-- Search Form (Responsive Banner Box) -->
+    <div class="bg-white dark:bg-zinc-900 text-[#1A1A1A] dark:text-[#F5F5F5] rounded-xl p-4 sm:p-6 shadow-2xl max-w-4xl mx-auto glass-effect">
+      <form (submit)="onSearch(); $event.preventDefault()" class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        
+        <!-- Check-in -->
+        <div class="text-left">
+          <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Check-In</label>
+          <div class="relative">
+            <span class="material-icons-outlined absolute left-3 top-2.5 text-gray-400 text-sm">calendar_month</span>
+            <input type="date" [(ngModel)]="searchParams.check_in" name="check_in" class="w-full bg-gray-50 border border-gray-100 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-luxury-gold">
+          </div>
+        </div>
+
+        <!-- Check-out -->
+        <div class="text-left">
+          <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Check-Out</label>
+          <div class="relative">
+            <span class="material-icons-outlined absolute left-3 top-2.5 text-gray-400 text-sm">calendar_month</span>
+            <input type="date" [(ngModel)]="searchParams.check_out" name="check_out" class="w-full bg-gray-50 border border-gray-100 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-luxury-gold">
+          </div>
+        </div>
+
+        <!-- Guests Capacity -->
+        <div class="text-left">
+          <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Guests</label>
+          <div class="relative">
+            <span class="material-icons-outlined absolute left-3 top-2.5 text-gray-400 text-sm">people</span>
+            <select [(ngModel)]="searchParams.capacity" name="capacity" class="w-full bg-gray-50 border border-gray-100 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-luxury-gold appearance-none">
+              <option [value]="1">1 Guest</option>
+              <option [value]="2">2 Guests</option>
+              <option [value]="3">3 Guests</option>
+              <option [value]="4">4 Guests</option>
+              <option [value]="6">6 Guests</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Search button -->
+        <div class="flex items-end">
+          <button type="submit" class="w-full bg-luxury-gold hover:bg-[#b29770] text-white font-medium py-2 px-4 rounded-lg transition duration-200 shadow flex items-center justify-center space-x-2">
+            <span class="material-icons-outlined">search</span>
+            <span>Check Availability</span>
+          </button>
+        </div>
+
+      </form>
+
+      @if (errorMessage()) {
+        <p class="text-red-500 text-xs text-left mt-3 font-semibold">{{ errorMessage() }}</p>
+      }
+    </div>
+
+  </div>
+</section>
+
+<!-- Rooms Showcase Grid -->
+<section class="mb-16">
+  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8">
+    <div>
+      <h2 class="text-2xl font-serif font-bold text-gray-900 dark:text-white">Featured Accommodation</h2>
+      <p class="text-sm text-gray-500 dark:text-zinc-400">Handpicked sanctuary rooms ready for your stay.</p>
+    </div>
+    @if (searched()) {
+      <button (click)="fetchFeaturedRooms(); searched.set(false)" class="text-xs font-semibold text-luxury-gold hover:underline mt-2 sm:mt-0 flex items-center space-x-1">
+        <span class="material-icons-outlined text-xs">clear</span>
+        <span>Clear Dates Filter</span>
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="flex flex-col items-center justify-center py-20">
+      <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-luxury-gold"></div>
+      <p class="text-xs text-gray-400 mt-3">Searching available rooms...</p>
+    </div>
+  } @else {
+    @if (rooms().length === 0) {
+      <div class="text-center py-16 bg-white dark:bg-zinc-900 rounded-xl shadow-sm border border-gray-100 dark:border-zinc-800">
+        <span class="material-icons-outlined text-gray-300 text-5xl mb-3">error_outline</span>
+        <p class="text-sm font-semibold text-gray-600 dark:text-zinc-400">No rooms available matching these filter options.</p>
+        <p class="text-xs text-gray-400">Try modifying your dates or selecting a different capacity.</p>
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @for (room of rooms(); track room.id) {
+          <div class="bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 rounded-xl overflow-hidden shadow-sm flex flex-col justify-between transition hover:shadow-lg">
+            
+            <!-- Room Image (Fallback Placeholder if local path not loaded) -->
+            <div class="relative h-48 bg-stone-200 dark:bg-zinc-800 overflow-hidden flex items-center justify-center">
+              <span class="material-icons-outlined text-zinc-400 text-6xl opacity-35">hotel</span>
+              <div class="absolute top-3 right-3 bg-zinc-900/75 text-luxury-gold text-xs font-bold px-2.5 py-1 rounded-full backdrop-blur-sm">
+                {{ room.room_type }}
+              </div>
+            </div>
+
+            <!-- Card Details -->
+            <div class="p-5 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="font-serif font-bold text-lg text-gray-900 dark:text-white">Room {{ room.room_number }}</h3>
+                  <p class="text-sm text-gray-500 flex items-center space-x-1">
+                    <span class="material-icons-outlined text-sm">people</span>
+                    <span>Max {{ room.capacity }} guests</span>
+                  </p>
+                </div>
+                
+                <p class="text-xs text-gray-500 dark:text-zinc-400 mb-4 line-clamp-2">{{ room.description || 'Modern automated suites equipped with keyless smart-locks, high speed internet, and workspace areas.' }}</p>
+                
+                <!-- Amenities -->
+                <div class="flex flex-wrap gap-1.5 mb-5">
+                  @for (amenity of (room.amenities ? room.amenities.split(',') : ['WiFi', 'AC', 'TV']); track $index) {
+                    <span class="text-[10px] bg-stone-100 dark:bg-zinc-800 text-gray-600 dark:text-zinc-400 px-2 py-0.5 rounded-md">
+                      {{ amenity.trim() }}
+                    </span>
+                  }
+                </div>
+              </div>
+
+              <!-- Price & Booking CTA -->
+              <div class="pt-4 border-t border-gray-100 dark:border-zinc-800 flex items-center justify-between">
+                <div>
+                  <span class="text-xs text-gray-400">Starting from</span>
+                  <p class="text-lg font-bold text-gray-900 dark:text-white">${{ room.base_price }}<span class="text-xs text-gray-500 font-normal"> / night</span></p>
+                </div>
+                
+                <button (click)="selectRoom(room)" class="bg-luxury-gold text-white px-4 py-2 text-xs font-bold rounded-lg shadow-sm hover:bg-[#b29770] transition flex items-center space-x-1">
+                  <span>Reserve Room</span>
+                  <span class="material-icons-outlined text-xs">arrow_forward</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        }
+      </div>
+    }
+  }
+</section>
+
+<!-- Amenities Showcase Section -->
+<section class="mb-16 bg-zinc-900 text-white rounded-2xl p-8 sm:p-12 shadow-md relative overflow-hidden">
+  <div class="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+    <div>
+      <span class="text-xs uppercase font-bold tracking-widest text-luxury-gold mb-3 block">Premium Services</span>
+      <h2 class="text-2xl sm:text-3xl font-serif font-bold mb-4 tracking-wide">Signature Amenities</h2>
+      <p class="text-zinc-400 text-sm mb-6 leading-relaxed">Enjoy premium packages crafted to make your stay exceptional. We offer 24/7 service desk, smart lock entry, and dedicated support.</p>
+      
+      <div class="grid grid-cols-2 gap-4">
+        <div class="flex items-center space-x-3">
+          <span class="material-icons-outlined text-luxury-gold">restaurant</span>
+          <span class="text-xs font-semibold text-zinc-300">Fine Dining</span>
+        </div>
+        <div class="flex items-center space-x-3">
+          <span class="material-icons-outlined text-luxury-gold">pool</span>
+          <span class="text-xs font-semibold text-zinc-300">Infinite Pool</span>
+        </div>
+        <div class="flex items-center space-x-3">
+          <span class="material-icons-outlined text-luxury-gold">spa</span>
+          <span class="text-xs font-semibold text-zinc-300">Spa & Wellness</span>
+        </div>
+        <div class="flex items-center space-x-3">
+          <span class="material-icons-outlined text-luxury-gold">fitness_center</span>
+          <span class="text-xs font-semibold text-zinc-300">Modern Gym</span>
+        </div>
+      </div>
+    </div>
+    <div class="h-64 rounded-xl bg-gradient-to-tr from-luxury-gold/20 to-zinc-800 flex items-center justify-center">
+      <span class="material-icons-outlined text-luxury-gold text-7xl opacity-40">spa</span>
+    </div>
+  </div>
+</section>
+
+<!-- Guest Testimonials -->
+<section class="mb-16">
+  <div class="text-center mb-8">
+    <h2 class="text-2xl font-serif font-bold text-gray-900 dark:text-white">What Our Guests Say</h2>
+    <p class="text-sm text-gray-500 dark:text-zinc-400">Genuine reviews from our recent guests.</p>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    @for (rev of reviews; track $index) {
+      <div class="bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 p-6 rounded-xl shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold text-gray-900 dark:text-zinc-300">{{ rev.name }}</span>
+          <span class="text-[10px] text-gray-400">{{ rev.date }}</span>
+        </div>
+        <div class="flex text-amber-400 mb-3">
+          @for (star of [1,2,3,4,5]; track $index) {
+            <span class="material-icons-outlined text-xs">star</span>
+          }
+        </div>
+        <p class="text-xs text-gray-500 dark:text-zinc-400 italic font-light leading-relaxed">"{{ rev.comment }}"</p>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- 5. Booking Wizard / Payment Modal Overlay -->
+@if (selectedRoom()) {
+  <div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    
+    <div class="bg-white dark:bg-zinc-900 text-[#1A1A1A] dark:text-[#F5F5F5] w-full max-w-2xl rounded-2xl overflow-hidden shadow-2xl flex flex-col justify-between">
+      
+      <!-- Wizard Header -->
+      <div class="bg-zinc-900 text-white p-5 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif font-bold text-lg">Room Reservation</h3>
+          <p class="text-xs text-zinc-400">Step details for Room {{ selectedRoom().room_number }} ({{ selectedRoom().room_type }})</p>
+        </div>
+        @if (!bookingSuccess()) {
+          <button (click)="closeWizard()" class="p-1 rounded-full text-zinc-400 hover:text-white hover:bg-zinc-800 transition">
+            <span class="material-icons-outlined">close</span>
+          </button>
+        }
+      </div>
+
+      <!-- Main Body -->
+      <div class="p-6 overflow-y-auto max-h-[70vh]">
+        @if (!bookingSuccess()) {
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- Summary Info -->
+            <div>
+              <p class="text-xs uppercase font-bold text-gray-400 mb-2">Reservation Info</p>
+              <div class="bg-gray-50 dark:bg-zinc-800/50 rounded-xl p-4 space-y-3 text-xs mb-4">
+                <div class="flex justify-between">
+                  <span class="text-gray-500">Check-In:</span>
+                  <span class="font-semibold">{{ searchParams.check_in }}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-500">Check-Out:</span>
+                  <span class="font-semibold">{{ searchParams.check_out }}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-500">Total Duration:</span>
+                  <span class="font-semibold">{{ calculateDays() }} Nights</span>
+                </div>
+                <div class="flex justify-between pt-2 border-t border-gray-100 dark:border-zinc-800">
+                  <span class="text-gray-500">Room Price/Night:</span>
+                  <span class="font-semibold">${{ selectedRoom().base_price }}</span>
+                </div>
+              </div>
+
+              <!-- Payment Method selection -->
+              <p class="text-xs uppercase font-bold text-gray-400 mb-2">Payment Option</p>
+              <div class="relative mb-4">
+                <span class="material-icons-outlined absolute left-3 top-2 text-gray-400 text-sm">payment</span>
+                <select [(ngModel)]="paymentMethod" class="w-full bg-gray-50 border border-gray-100 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg pl-9 pr-3 py-1.5 text-xs focus:outline-none appearance-none">
+                  <option value="Credit Card">Credit Card</option>
+                  <option value="Debit Card">Debit Card</option>
+                  <option value="UPI">UPI Payment</option>
+                  <option value="Net Banking">Net Banking</option>
+                  <option value="Cash">Cash at Counter</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Calculations / Coupon -->
+            <div class="flex flex-col justify-between">
+              
+              <!-- Coupon Area -->
+              <div>
+                <label class="block text-xs uppercase font-bold text-gray-400 mb-1">Coupon Discount</label>
+                <div class="flex space-x-2">
+                  <input type="text" [(ngModel)]="couponCode" placeholder="WELCOME10" class="flex-1 bg-gray-50 border border-gray-100 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg px-3 py-1.5 text-xs uppercase focus:outline-none">
+                  <button type="button" (click)="applyCoupon()" class="bg-zinc-800 hover:bg-zinc-700 dark:bg-zinc-700 dark:hover:bg-zinc-650 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">Apply</button>
+                </div>
+                @if (couponError()) {
+                  <p class="text-red-500 text-[10px] mt-1">{{ couponError() }}</p>
+                }
+                @if (couponSuccess()) {
+                  <p class="text-emerald-500 text-[10px] mt-1">{{ couponSuccess() }}</p>
+                }
+              </div>
+
+              <!-- Totals Box -->
+              <div class="bg-luxury-gold/5 border border-luxury-gold/10 dark:bg-luxury-gold/5 dark:border-luxury-gold/10 rounded-xl p-4 text-right space-y-2 mt-4 md:mt-0">
+                <div class="text-xs text-gray-500">
+                  Base Total: <span class="font-medium">${{ calculateDays() * selectedRoom().base_price }}</span>
+                </div>
+                @if (discount() > 0) {
+                  <div class="text-xs text-emerald-500">
+                    Discount Applied: <span class="font-medium">-${{ discount() }}</span>
+                  </div>
+                }
+                <div class="text-lg font-bold pt-2 border-t border-gray-100 dark:border-zinc-800 text-[#1A1A1A] dark:text-white">
+                  Total Price: <span class="text-luxury-gold">${{ finalPrice() }}</span>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        } @else {
+          <!-- Success Screen -->
+          <div class="flex flex-col items-center justify-center text-center py-6">
+            <span class="material-icons-outlined text-emerald-500 text-6xl mb-3">check_circle</span>
+            <h4 class="text-xl font-bold font-serif text-gray-900 dark:text-white mb-2">Booking Confirmed!</h4>
+            <p class="text-xs text-gray-500 dark:text-zinc-400 max-w-sm mb-6">Your room is reserved. A payment receipt and confirmation details have been registered under your profile.</p>
+            
+            <!-- QR Code Card Mock -->
+            <div class="bg-stone-50 dark:bg-zinc-800 p-4 border border-dashed border-gray-200 dark:border-zinc-700 rounded-xl flex flex-col items-center max-w-xs w-full shadow-sm mb-4">
+              <!-- Mock QR Code Art -->
+              <div class="bg-white p-3 rounded-lg shadow-sm border border-gray-100 flex items-center justify-center h-36 w-36 mb-3 relative">
+                <span class="material-icons-outlined text-zinc-900 text-7xl">qr_code_2</span>
+                <div class="absolute bottom-1 text-[8px] text-gray-400 font-mono">{{ qrToken() }}</div>
+              </div>
+              <p class="text-[10px] text-gray-400 tracking-wider font-mono">BOOKING ID: #{{ bookingId() }}</p>
+              <p class="text-[9px] text-luxury-gold mt-1 font-semibold">Show QR Code at Reception for Quick Check-In</p>
+            </div>
+            
+            <a routerLink="/customer" (click)="closeWizard()" class="bg-luxury-gold text-white text-xs font-semibold px-6 py-2.5 rounded-lg hover:bg-[#b29770] shadow-sm transition">
+              Go to Booking History
+            </a>
+          </div>
+        }
+      </div>
+
+      <!-- Footer Action -->
+      @if (!bookingSuccess()) {
+        <div class="bg-gray-50 dark:bg-zinc-950 p-4 flex justify-end space-x-3">
+          <button (click)="closeWizard()" class="px-4 py-2 border border-gray-200 dark:border-zinc-800 rounded-lg text-xs font-semibold text-gray-600 dark:text-zinc-300 hover:bg-gray-100 dark:hover:bg-zinc-900 transition">Cancel</button>
+          
+          <button (click)="confirmBooking()" [disabled]="isPaying()" class="bg-luxury-gold text-white px-5 py-2 text-xs font-bold rounded-lg shadow-sm hover:bg-[#b29770] transition flex items-center space-x-1 disabled:opacity-50">
+            @if (isPaying()) {
+              <div class="animate-spin rounded-full h-3.5 w-3.5 border-b-2 border-white mr-1.5"></div>
+              <span>Processing Payment...</span>
+            } @else {
+              <span>Pay & Confirm Stay</span>
+            }
+          </button>
+        </div>
+      }
+
+    </div>
+
+  </div>
+}

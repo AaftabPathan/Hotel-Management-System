@@ -1,0 +1,187 @@
+<div class="space-y-8">
+  
+  <!-- Page Header -->
+  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between no-print">
+    <div>
+      <h1 class="text-3xl font-serif font-bold text-gray-900 dark:text-white">Business Reports</h1>
+      <p class="text-sm text-gray-500 dark:text-zinc-400">Generate printable summaries of revenue flows, occupancy rates, and housekeeper logs.</p>
+    </div>
+    <div class="flex space-x-2 mt-3 sm:mt-0">
+      <button (click)="exportExcel()" class="px-4 py-2 border border-gray-250 dark:border-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-850 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5">
+        <span class="material-icons-outlined text-sm">download</span>
+        <span>Export CSV</span>
+      </button>
+      <button (click)="printReport()" class="px-4 py-2 bg-luxury-gold hover:bg-[#b29770] text-white rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 shadow">
+        <span class="material-icons-outlined text-sm">print</span>
+        <span>Print Report</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tab Options Row -->
+  <div class="border-b border-gray-200 dark:border-zinc-850 flex space-x-6 no-print">
+    <button (click)="switchTab('revenue')" [class]="activeTab() === 'revenue' ? 'border-b-2 border-luxury-gold text-luxury-gold font-bold' : 'text-gray-450 hover:text-gray-700'" class="pb-3 text-sm transition">
+      Financial Revenue
+    </button>
+    <button (click)="switchTab('occupancy')" [class]="activeTab() === 'occupancy' ? 'border-b-2 border-luxury-gold text-luxury-gold font-bold' : 'text-gray-450 hover:text-gray-700'" class="pb-3 text-sm transition">
+      Occupancy Metrics
+    </button>
+    <button (click)="switchTab('staff')" [class]="activeTab() === 'staff' ? 'border-b-2 border-luxury-gold text-luxury-gold font-bold' : 'text-gray-450 hover:text-gray-700'" class="pb-3 text-sm transition">
+      Staff Performance
+    </button>
+  </div>
+
+  <!-- Report Body Card -->
+  <div class="bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 rounded-xl p-6 sm:p-8 shadow-sm">
+    
+    <!-- Printable Header (Visible only when printing) -->
+    <div class="hidden print:block border-b pb-6 mb-6">
+      <div class="flex items-center space-x-1 font-bold text-lg font-serif">
+        <span class="material-icons-outlined text-luxury-gold">hotel</span>
+        <span>GRAND DELUXE HOTELS & RESORTS</span>
+      </div>
+      <p class="text-xs text-gray-500 mt-1">Operational Summary Document Compilation</p>
+      <p class="text-[10px] text-gray-450">Compiled Date: {{ Date | date:'short' }}</p>
+    </div>
+
+    @if (loading()) {
+      <div class="flex justify-center py-20">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-luxury-gold"></div>
+      </div>
+    } @else {
+      
+      <!-- 1. Revenue Report view -->
+      @if (activeTab() === 'revenue') {
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-base font-bold text-gray-800 dark:text-zinc-200">Revenue Summaries</h2>
+            <p class="text-xs text-gray-400">Monthly breakdown and payment gateway statistics.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            
+            <!-- Monthly totals table -->
+            <div class="space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Monthly Gross Revenue</h3>
+              <div class="overflow-hidden border border-gray-100 dark:border-zinc-800 rounded-lg">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr class="bg-gray-50 dark:bg-zinc-950 text-gray-500 font-semibold border-b border-gray-100 dark:border-zinc-800">
+                      <th class="p-3">Month Period</th>
+                      <th class="p-3 text-right">Sum Revenue</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-100 dark:divide-zinc-800">
+                    @for (r of revenueData()?.monthly; track r.month) {
+                      <tr>
+                        <td class="p-3 font-semibold">{{ r.month }}</td>
+                        <td class="p-3 text-right font-mono font-bold text-luxury-gold">${{ r.revenue }}</td>
+                      </tr>
+                    } @empty {
+                      <tr>
+                        <td colspan="2" class="p-3 text-center text-gray-400">No logs registered.</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Method breakdown card -->
+            <div class="space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Payment Gateway Splits</h3>
+              <div class="overflow-hidden border border-gray-100 dark:border-zinc-800 rounded-lg">
+                <table class="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr class="bg-gray-50 dark:bg-zinc-950 text-gray-500 font-semibold border-b border-gray-100 dark:border-zinc-800">
+                      <th class="p-3">Payment Method</th>
+                      <th class="p-3 text-center">Transactions</th>
+                      <th class="p-3 text-right">Sum Volume</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-100 dark:divide-zinc-800">
+                    @for (m of revenueData()?.methods; track m.payment_method) {
+                      <tr>
+                        <td class="p-3 font-semibold">{{ m.payment_method }}</td>
+                        <td class="p-3 text-center">{{ m.count }}</td>
+                        <td class="p-3 text-right font-mono font-semibold">${{ m.total }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      }
+
+      <!-- 2. Occupancy Report view -->
+      @if (activeTab() === 'occupancy') {
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-base font-bold text-gray-800 dark:text-zinc-200">Occupancy Rates</h2>
+            <p class="text-xs text-gray-400">Statistics relating to stay frequencies.</p>
+          </div>
+
+          <div class="bg-gray-50 dark:bg-zinc-850 p-6 rounded-xl flex items-center justify-between max-w-md">
+            <div>
+              <span class="text-xs text-gray-400 uppercase block font-semibold">Active Occupancy Percentage</span>
+              <span class="text-4xl font-bold font-serif text-luxury-gold">{{ occupancyData()?.occupancyRate || 0 }}%</span>
+              <p class="text-[10px] text-gray-400 mt-2">{{ occupancyData()?.occupiedRooms }} rooms filled out of {{ occupancyData()?.totalRooms }} rooms.</p>
+            </div>
+            <div class="w-24 bg-gray-200 dark:bg-zinc-800 h-24 rounded-full flex items-center justify-center border-4 border-luxury-gold/20">
+              <span class="material-icons-outlined text-3xl text-luxury-gold">hotel</span>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- 3. Staff Performance view -->
+      @if (activeTab() === 'staff') {
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-base font-bold text-gray-800 dark:text-zinc-200">Staff Cleaning Efficiencies</h2>
+            <p class="text-xs text-gray-400">Total assigned tasks vs successfully passed inspections.</p>
+          </div>
+
+          <div class="overflow-hidden border border-gray-100 dark:border-zinc-800 rounded-lg">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-gray-50 dark:bg-zinc-950 text-gray-500 font-semibold border-b border-gray-100 dark:border-zinc-800">
+                  <th class="p-3">Staff Name</th>
+                  <th class="p-3">Role</th>
+                  <th class="p-3 text-center">Assigned Cleaning Tasks</th>
+                  <th class="p-3 text-center">Completed cleanings</th>
+                  <th class="p-3 text-center">Inspection Passes</th>
+                  <th class="p-3 text-right">Pass Ratio</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100 dark:divide-zinc-800">
+                @for (s of staffData(); track s.staff_id) {
+                  <tr>
+                    <td class="p-3 font-bold text-gray-800 dark:text-zinc-350">{{ s.first_name }} {{ s.last_name }}</td>
+                    <td class="p-3 capitalize">{{ s.role }}</td>
+                    <td class="p-3 text-center font-semibold">{{ s.total_tasks }}</td>
+                    <td class="p-3 text-center text-indigo-500 font-semibold">{{ s.completed_tasks }}</td>
+                    <td class="p-3 text-center text-teal-500 font-semibold">{{ s.passed_inspections }}</td>
+                    <td class="p-3 text-right font-mono font-bold text-luxury-gold">
+                      {{ s.total_tasks > 0 ? ((s.passed_inspections / s.total_tasks) * 100 | number:'1.0-0') : 0 }}%
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="6" class="p-3 text-center text-gray-450">No cleaning assignments logged yet.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+
+    }
+
+  </div>
+
+</div>

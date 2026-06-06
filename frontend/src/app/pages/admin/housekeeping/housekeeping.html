@@ -1,0 +1,152 @@
+<div class="space-y-8">
+  
+  <!-- Page Header -->
+  <div>
+    <h1 class="text-3xl font-serif font-bold text-gray-900 dark:text-white">Housekeeping & Inspections</h1>
+    <p class="text-sm text-gray-500 dark:text-zinc-400">Dispatch cleaning staff, track dirty/ready rooms, and log inspections.</p>
+  </div>
+
+  <!-- Cleaning Tasks Table -->
+  @if (loading()) {
+    <div class="flex justify-center py-20">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-luxury-gold"></div>
+    </div>
+  } @else {
+    
+    <div class="bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 rounded-xl overflow-hidden shadow-sm">
+      <div class="p-6 border-b border-gray-100 dark:border-zinc-800">
+        <h2 class="text-base font-semibold text-gray-800 dark:text-zinc-200">Active Cleaning Schedule</h2>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-gray-50 dark:bg-zinc-950 text-gray-500 dark:text-zinc-400 font-semibold border-b border-gray-100 dark:border-zinc-800">
+              <th class="p-4">Room</th>
+              <th class="p-4">Assigned Housekeeper</th>
+              <th class="p-4">Scheduled Cleaning</th>
+              <th class="p-4 text-center">Cleaning Status</th>
+              <th class="p-4 text-center">Inspection Report</th>
+              <th class="p-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100 dark:divide-zinc-800">
+            @for (task of tasks(); track task.id) {
+              <tr class="hover:bg-gray-50/50 dark:hover:bg-zinc-850/20">
+                
+                <td class="p-4">
+                  <span class="font-bold text-gray-800 dark:text-zinc-300">Room {{ task.room_number }}</span>
+                  <span class="block text-[10px] text-gray-405">{{ task.room_type }}</span>
+                </td>
+                
+                <td class="p-4">
+                  @if (task.staff_id) {
+                    <span class="font-semibold text-gray-700 dark:text-zinc-350">{{ task.housekeeper_first }} {{ task.housekeeper_last }}</span>
+                  } @else {
+                    <select (change)="assignCleaner(task.id, cleanerSelect.value)" #cleanerSelect class="bg-gray-50 border border-gray-150 dark:bg-zinc-800 dark:border-zinc-750 rounded-lg p-1.5 focus:outline-none">
+                      <option value="">-- Assign Cleaner --</option>
+                      @for (cleaner of cleaners(); track cleaner.id) {
+                        <option [value]="cleaner.id">{{ cleaner.first_name }} {{ cleaner.last_name }}</option>
+                      }
+                    </select>
+                  }
+                </td>
+                
+                <td class="p-4 text-gray-500 font-medium">{{ task.scheduled_time | date:'short' }}</td>
+                
+                <!-- Cleaning Status -->
+                <td class="p-4 text-center">
+                  <span [class]="
+                    task.cleaning_status === 'Cleaned' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20 dark:text-emerald-400' :
+                    task.cleaning_status === 'In Progress' ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/20 dark:text-indigo-400' :
+                    'bg-yellow-50 text-yellow-605 dark:bg-yellow-950/20 dark:text-yellow-405'
+                  " class="px-2.5 py-1 rounded-full text-[10px] font-bold">
+                    {{ task.cleaning_status }}
+                  </span>
+                </td>
+
+                <!-- Inspection -->
+                <td class="p-4 text-center">
+                  <span [class]="
+                    task.inspection_status === 'Passed' ? 'bg-teal-50 text-teal-600 dark:bg-teal-950/20 dark:text-teal-400' :
+                    task.inspection_status === 'Failed' ? 'bg-red-50 text-red-600 dark:bg-red-950/20 dark:text-red-400' :
+                    'bg-gray-50 text-gray-500 dark:bg-zinc-800/40 dark:text-zinc-400'
+                  " class="px-2.5 py-1 rounded-full text-[10px] font-bold">
+                    {{ task.inspection_status }}
+                  </span>
+                </td>
+
+                <!-- Action columns -->
+                <td class="p-4 text-right space-x-1.5">
+                  @if (task.cleaning_status === 'Dirty') {
+                    <button (click)="updateCleaning(task.id, 'In Progress')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-650 px-2 py-1 rounded transition font-semibold">
+                      Start Clean
+                    </button>
+                  }
+                  @if (task.cleaning_status === 'In Progress') {
+                    <button (click)="updateCleaning(task.id, 'Cleaned')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-650 px-2 py-1 rounded transition font-semibold">
+                      Mark Cleaned
+                    </button>
+                  }
+                  @if (task.cleaning_status === 'Cleaned' && task.inspection_status === 'Pending') {
+                    <button (click)="openInspection(task)" class="bg-luxury-gold text-white px-2 py-1 rounded transition font-semibold">
+                      Inspect
+                    </button>
+                  }
+                  @if (task.inspection_status === 'Passed') {
+                    <span class="text-teal-500 font-semibold flex items-center justify-end space-x-0.5">
+                      <span class="material-icons-outlined text-sm">verified</span>
+                      <span>Passed</span>
+                    </span>
+                  }
+                </td>
+
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="text-center py-10 text-gray-400">All rooms are currently cleaned and inspected!</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  }
+
+  <!-- INSPECTION DIALOG OVERLAY -->
+  @if (selectedTask()) {
+    <div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 text-[#1A1A1A] dark:text-[#F5F5F5] w-full max-w-sm rounded-xl overflow-hidden shadow-2xl">
+        <div class="bg-zinc-900 text-white p-4 font-bold text-sm">
+          Supervisor Inspection: Room {{ selectedTask().room_number }}
+        </div>
+        <form (submit)="submitInspection(); $event.preventDefault()" class="p-6 space-y-4 text-left">
+          
+          <!-- Inspection result select -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">Inspection Status</label>
+            <select [(ngModel)]="inspectionStatus" name="status" class="w-full bg-gray-50 border border-gray-150 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs focus:outline-none">
+              <option value="Passed">Passed (Re-open Room for Guest stays)</option>
+              <option value="Failed">Failed (Return to Dirty Clean List)</option>
+            </select>
+          </div>
+
+          <!-- Notes -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">Inspection Notes</label>
+            <textarea [(ngModel)]="inspectionNotes" name="notes" placeholder="Linens clean, bath restocked..." rows="3" class="w-full bg-gray-50 border border-gray-150 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs focus:outline-none"></textarea>
+          </div>
+
+          <!-- Actions -->
+          <div class="pt-4 border-t border-gray-50 dark:border-zinc-800 flex justify-end space-x-2">
+            <button type="button" (click)="closeInspection()" class="px-4 py-2 border border-gray-200 dark:border-zinc-850 rounded-lg text-xs font-semibold text-gray-500 hover:bg-gray-100 transition">Cancel</button>
+            <button type="submit" class="bg-luxury-gold text-white px-5 py-2 text-xs font-bold rounded-lg transition">Log Inspection</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  }
+
+</div>

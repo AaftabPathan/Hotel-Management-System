@@ -1,0 +1,171 @@
+<div class="space-y-8">
+  
+  <!-- Page Header -->
+  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-serif font-bold text-gray-900 dark:text-white">Staff shift schedule</h1>
+      <p class="text-sm text-gray-500 dark:text-zinc-400">Establish shift hours, assign responsibilities, and create worker credentials.</p>
+    </div>
+    <button (click)="openAddStaff()" class="mt-2 sm:mt-0 px-4 py-2 bg-luxury-gold hover:bg-[#b29770] text-white rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 shadow">
+      <span class="material-icons-outlined text-sm">person_add</span>
+      <span>Add Staff Member</span>
+    </button>
+  </div>
+
+  <!-- Staff Directory List -->
+  @if (loading()) {
+    <div class="flex justify-center py-20">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-luxury-gold"></div>
+    </div>
+  } @else {
+    
+    <div class="bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 rounded-xl overflow-hidden shadow-sm">
+      <div class="p-6 border-b border-gray-100 dark:border-zinc-800">
+        <h2 class="text-base font-semibold text-gray-800 dark:text-zinc-200">Active Staff Directory</h2>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-gray-50 dark:bg-zinc-950 text-gray-500 dark:text-zinc-400 font-semibold border-b border-gray-100 dark:border-zinc-800">
+              <th class="p-4">Staff Details</th>
+              <th class="p-4">System Role</th>
+              <th class="p-4">Active shift Hours</th>
+              <th class="p-4 text-center">Status</th>
+              <th class="p-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100 dark:divide-zinc-800">
+            @for (staff of staffList(); track staff.id) {
+              <tr class="hover:bg-gray-50/50 dark:hover:bg-zinc-850/20">
+                
+                <td class="p-4">
+                  <span class="font-bold text-gray-800 dark:text-zinc-300">{{ staff.first_name }} {{ staff.last_name }}</span>
+                  <span class="block text-[10px] text-gray-400">Username: {{ staff.username }}</span>
+                </td>
+                
+                <td class="p-4">
+                  <span class="font-medium capitalize text-gray-650">{{ staff.role }}</span>
+                </td>
+                
+                <td class="p-4 font-mono font-medium text-gray-500">
+                  {{ staff.shift_start || 'N/A' }} - {{ staff.shift_end || 'N/A' }}
+                </td>
+                
+                <!-- Status -->
+                <td class="p-4 text-center">
+                  <span [class]="
+                    staff.status === 'active' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20 dark:text-emerald-400' :
+                    'bg-red-50 text-red-600 dark:bg-red-950/20 dark:text-red-400'
+                  " class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                    {{ staff.status }}
+                  </span>
+                </td>
+
+                <td class="p-4 text-right space-x-1.5">
+                  <button (click)="openEditStaff(staff)" class="p-1 rounded text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/20" title="Edit Shift">
+                    <span class="material-icons-outlined text-sm">edit</span>
+                  </button>
+                  <button (click)="deleteStaff(staff.id)" class="p-1 rounded text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20" title="Delete Account">
+                    <span class="material-icons-outlined text-sm">delete</span>
+                  </button>
+                </td>
+
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="text-center py-10 text-gray-450">No staff members configured. Click 'Add Staff Member' to start.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  }
+
+  <!-- STAFF DIALOG OVERLAY -->
+  @if (showStaffModal()) {
+    <div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-zinc-900 border border-gray-100 dark:border-zinc-800 text-[#1A1A1A] dark:text-[#F5F5F5] w-full max-w-md rounded-xl overflow-hidden shadow-2xl">
+        
+        <div class="bg-zinc-900 text-white p-4 font-bold text-sm">
+          {{ modalTitle() }}
+        </div>
+
+        <form (submit)="saveStaff(); $event.preventDefault()" class="p-6 space-y-4 text-left">
+          
+          <!-- Name Grid -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 mb-1">First Name *</label>
+              <input type="text" [(ngModel)]="staffForm.first_name" name="first_name" required class="w-full bg-gray-50 border border-gray-100 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 mb-1">Last Name *</label>
+              <input type="text" [(ngModel)]="staffForm.last_name" name="last_name" required class="w-full bg-gray-50 border border-gray-100 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs focus:outline-none">
+            </div>
+          </div>
+
+          @if (!staffForm.id) {
+            <!-- Login credentials for new account creation only -->
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1">Username *</label>
+                <input type="text" [(ngModel)]="staffForm.username" name="username" required class="w-full bg-gray-50 border border-gray-100 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 mb-1">Email *</label>
+                <input type="email" [(ngModel)]="staffForm.email" name="email" required class="w-full bg-gray-50 border border-gray-100 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs focus:outline-none">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 mb-1">Password (Leave blank for default: 'staff123')</label>
+              <input type="password" [(ngModel)]="staffForm.password" name="password" class="w-full bg-gray-50 border border-gray-100 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs focus:outline-none">
+            </div>
+          }
+
+          <!-- Role -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">Responsibility Role *</label>
+            <select [(ngModel)]="staffForm.role" name="role" class="w-full bg-gray-50 border border-gray-100 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs focus:outline-none">
+              <option value="receptionist">Receptionist</option>
+              <option value="housekeeping">Housekeeper Clean staff</option>
+              <option value="manager">Operations Manager</option>
+              <option value="security">Resort Security</option>
+            </select>
+          </div>
+
+          <!-- Shifts hours -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 mb-1">Shift Start</label>
+              <input type="time" [(ngModel)]="staffForm.shift_start" name="shift_start" class="w-full bg-gray-50 border border-gray-100 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 mb-1">Shift End</label>
+              <input type="time" [(ngModel)]="staffForm.shift_end" name="shift_end" class="w-full bg-gray-50 border border-gray-100 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Status -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">Account Status</label>
+            <select [(ngModel)]="staffForm.status" name="status" class="w-full bg-gray-50 border border-gray-100 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs focus:outline-none">
+              <option value="active">Active (Access Enabled)</option>
+              <option value="inactive">Inactive (Deactivated)</option>
+            </select>
+          </div>
+
+          <!-- Actions -->
+          <div class="pt-4 border-t border-gray-50 dark:border-zinc-800 flex justify-end space-x-2">
+            <button type="button" (click)="closeStaffModal()" class="px-4 py-2 border border-gray-200 dark:border-zinc-850 rounded-lg text-xs font-semibold text-gray-500 hover:bg-gray-100 transition">Cancel</button>
+            <button type="submit" class="bg-luxury-gold text-white px-5 py-2 text-xs font-bold rounded-lg transition">Save Account</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  }
+
+</div>
